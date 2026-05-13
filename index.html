@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service — salon RE : Page</title>
+<meta name="description" content="ホットペッパービューティー最適化4機能。店舗情報・ギャラリー最適化、毎日ブログ更新、季節リニューアル。AIと運用ノウハウで予約導線を再設計。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&family=Noto+Serif+JP:wght@300;400;500;600&family=Shippori+Mincho:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ========================================================
+     salon RE : Page — Design System (inherited from index)
+     ======================================================== */
+  :root {
+    --bg: #f6f1ea;
+    --bg-deep: #efe7dc;
+    --bg-card: rgba(255, 255, 255, 0.55);
+    --fg: #1c1614;
+    --fg-2: #5c4e46;
+    --fg-3: #948578;
+    --gold: #b9966b;
+    --gold-light: #d4b88a;
+    --gold-deep: #8c6e48;
+    --rose: #9a5d68;
+    --rose-light: #c89aa1;
+    --champagne: #e8d4b0;
+    --glass-border: rgba(255, 255, 255, 0.7);
+    --glass-shadow: 0 20px 60px -20px rgba(140, 110, 72, 0.25);
+    --glass-shadow-lift: 0 40px 80px -30px rgba(140, 110, 72, 0.35);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Noto Serif JP', serif;
+    line-height: 1.8;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .atmosphere {
+    position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(ellipse 80% 50% at 15% 10%, rgba(232, 212, 176, 0.55), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 85% 30%, rgba(200, 154, 161, 0.35), transparent 65%),
+      radial-gradient(ellipse 70% 60% at 50% 90%, rgba(185, 150, 107, 0.25), transparent 60%),
+      var(--bg);
+  }
+  .atmosphere::after {
+    content: ''; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.6; mix-blend-mode: multiply;
+  }
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(60px);
+    z-index: -1; pointer-events: none; will-change: transform;
+  }
+  .orb-1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(232, 212, 176, 0.5), transparent 70%);
+    top: -100px; right: -150px;
+    animation: floatA 18s ease-in-out infinite;
+  }
+  .orb-2 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(200, 154, 161, 0.3), transparent 70%);
+    bottom: 20%; left: -200px;
+    animation: floatB 22s ease-in-out infinite;
+  }
+  .orb-3 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(212, 184, 138, 0.4), transparent 70%);
+    top: 50%; right: 10%;
+    animation: floatA 25s ease-in-out infinite reverse;
+  }
+  @keyframes floatA {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(40px, -30px) scale(1.1); }
+  }
+  @keyframes floatB {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-30px, 40px) scale(0.95); }
+  }
+
+  /* Header (inherited) */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    padding: 24px 56px;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: padding 0.4s, backdrop-filter 0.4s;
+  }
+  header.scrolled {
+    padding: 16px 56px;
+    background: rgba(246, 241, 234, 0.7);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid rgba(185, 150, 107, 0.12);
+  }
+  .brand {
+    font-family: 'Cormorant Garamond', serif; font-weight: 500;
+    font-size: 20px; letter-spacing: 0.15em; color: var(--fg);
+    text-decoration: none;
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .brand .colon { color: var(--gold); font-style: italic; transform: translateY(-2px); }
+  .brand .corp {
+    font-family: 'Inter', sans-serif; font-size: 10px;
+    letter-spacing: 0.3em; color: var(--fg-3);
+    margin-left: 12px; padding-left: 12px;
+    border-left: 1px solid rgba(185, 150, 107, 0.3);
+    text-transform: uppercase;
+  }
+  nav ul {
+    display: flex; gap: 36px; list-style: none;
+    font-family: 'Inter', sans-serif; font-size: 12px;
+    letter-spacing: 0.18em; text-transform: uppercase;
+  }
+  nav a {
+    color: var(--fg-2); text-decoration: none;
+    transition: color 0.3s; position: relative;
+  }
+  nav a::after {
+    content: ''; position: absolute;
+    left: 0; right: 0; bottom: -6px;
+    height: 1px; background: var(--gold);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  nav a:hover, nav a.current { color: var(--fg); }
+  nav a:hover::after, nav a.current::after { transform: scaleX(1); }
+
+  .menu-btn {
+    display: none; position: fixed; top: 18px; right: 24px;
+    width: 52px; height: 52px;
+    border: 1px solid rgba(185, 150, 107, 0.35);
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 50%;
+    align-items: center; justify-content: center;
+    cursor: pointer; padding: 0; z-index: 110;
+  }
+  .menu-btn span {
+    display: block; width: 18px; height: 1px;
+    background: var(--fg);
+    position: absolute; left: 50%; margin-left: -9px;
+    transition: all 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .menu-btn span:nth-child(1) { top: 22px; }
+  .menu-btn span:nth-child(2) { top: 26px; }
+  .menu-btn span:nth-child(3) { top: 30px; }
+  body.menu-open .menu-btn span:nth-child(1) { top: 26px; transform: rotate(45deg); }
+  body.menu-open .menu-btn span:nth-child(2) { opacity: 0; }
+  body.menu-open .menu-btn span:nth-child(3) { top: 26px; transform: rotate(-45deg); }
+
+  .menu-overlay {
+    position: fixed; inset: 0;
+    background: rgba(246, 241, 234, 0.95);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    z-index: 100; opacity: 0; visibility: hidden;
+    transition: opacity 0.5s, visibility 0.5s;
+    display: flex; flex-direction: column;
+    padding: 100px 32px 48px;
+  }
+  body.menu-open .menu-overlay { opacity: 1; visibility: visible; }
+  .menu-overlay ul { list-style: none; margin-top: 40px; }
+  .menu-overlay li { border-bottom: 1px solid rgba(185, 150, 107, 0.15); }
+  .menu-overlay li a {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 24px 0;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 400; letter-spacing: 0.05em;
+    color: var(--fg); text-decoration: none;
+    opacity: 0; transform: translateY(20px);
+  }
+  body.menu-open .menu-overlay li a { animation: menuIn 0.6s forwards; }
+  body.menu-open .menu-overlay li:nth-child(1) a { animation-delay: 0.15s; }
+  body.menu-open .menu-overlay li:nth-child(2) a { animation-delay: 0.22s; }
+  body.menu-open .menu-overlay li:nth-child(3) a { animation-delay: 0.29s; }
+  body.menu-open .menu-overlay li:nth-child(4) a { animation-delay: 0.36s; }
+  @keyframes menuIn { to { opacity: 1; transform: translateY(0); } }
+  .menu-overlay li a .num {
+    font-family: 'Inter', sans-serif; font-size: 11px;
+    letter-spacing: 0.3em; color: var(--gold);
+  }
+
+  /* Typography helpers (inherited) */
+  .gold-text {
+    background: linear-gradient(135deg, var(--gold-deep), var(--gold), var(--gold-light), var(--gold));
+    background-size: 200% 200%;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 6s ease infinite;
+  }
+  @keyframes shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideUp { to { transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 1s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  /* Buttons (inherited) */
+  .btn {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 18px 36px;
+    font-family: 'Inter', sans-serif; font-size: 12px;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    text-decoration: none; border-radius: 999px;
+    transition: all 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+    position: relative; overflow: hidden; cursor: pointer;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold-deep), var(--gold));
+    color: #fff;
+    box-shadow: 0 20px 40px -12px rgba(185, 150, 107, 0.5);
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 30px 50px -15px rgba(185, 150, 107, 0.6);
+  }
+  .btn-primary::after {
+    content: ''; position: absolute;
+    top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(135deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.7s;
+  }
+  .btn-primary:hover::after { left: 100%; }
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--fg);
+    border: 1px solid rgba(185, 150, 107, 0.3);
+  }
+  .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.85);
+    transform: translateY(-3px);
+    border-color: var(--gold);
+  }
+  .btn .arrow {
+    width: 18px; height: 1px;
+    background: currentColor;
+    position: relative; transition: width 0.4s;
+  }
+  .btn .arrow::after {
+    content: ''; position: absolute;
+    right: 0; top: 50%;
+    width: 6px; height: 6px;
+    border-top: 1px solid currentColor;
+    border-right: 1px solid currentColor;
+    transform: translateY(-50%) rotate(45deg);
+  }
+  .btn:hover .arrow { width: 24px; }
+
+  /* Section common (inherited) */
+  section.section {
+    padding: 140px 56px;
+    position: relative;
+  }
+  .container {
+    max-width: 1280px; margin: 0 auto; position: relative;
+  }
+  .eyebrow {
+    font-family: 'Inter', sans-serif; font-size: 11px;
+    letter-spacing: 0.4em; color: var(--gold-deep);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .eyebrow::before {
+    content: ''; width: 32px; height: 1px;
+    background: var(--gold);
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', 'Shippori Mincho', serif;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 72px);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin-bottom: 32px;
+    color: var(--fg);
+  }
+  .section-title em { font-style: italic; color: var(--gold-deep); }
+  .section-lead {
+    font-size: 15px; line-height: 2.05;
+    color: var(--fg-2);
+    max-width: 640px; margin-bottom: 80px;
+  }
+
+  /* Breadcrumb */
+  .breadcrumb {
+    padding: 120px 56px 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px; letter-spacing: 0.2em;
+    color: var(--fg-3); text-transform: uppercase;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .breadcrumb a { color: var(--fg-3); text-decoration: none; transition: color 0.3s; }
+  .breadcrumb a:hover { color: var(--gold-deep); }
+  .breadcrumb .sep { opacity: 0.4; }
+  .breadcrumb .current { color: var(--gold-deep); }
+
+  /* Service Hero */
+  .service-hero {
+    padding: 60px 56px 100px;
+    position: relative;
+  }
+  .sh-inner {
+    max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 80px;
+    align-items: center;
+  }
+  .sh-tag {
+    font-family: 'Inter', sans-serif; font-size: 11px;
+    letter-spacing: 0.4em; color: var(--gold-deep);
+    margin-bottom: 32px; text-transform: uppercase;
+    display: flex; align-items: center; gap: 14px;
+    opacity: 0; animation: fadeUp 1.2s 0.3s forwards;
+  }
+  .sh-tag::before {
+    content: ''; width: 32px; height: 1px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+  }
+  .sh-title {
+    font-family: 'Cormorant Garamond', 'Shippori Mincho', serif;
+    font-weight: 400;
+    font-size: clamp(44px, 7vw, 100px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin-bottom: 32px;
+    color: var(--fg);
+  }
+  .sh-title .line { display: block; overflow: hidden; }
+  .sh-title .line span {
+    display: inline-block; transform: translateY(110%);
+    animation: slideUp 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .sh-title .line:nth-child(1) span { animation-delay: 0.5s; }
+  .sh-title .line:nth-child(2) span { animation-delay: 0.7s; }
+  .sh-title em { font-style: italic; color: var(--gold-deep); }
+  .sh-sub {
+    font-size: 15px; line-height: 2.05;
+    color: var(--fg-2);
+    max-width: 520px; margin-bottom: 40px;
+    opacity: 0; animation: fadeUp 1.2s 1s forwards;
+  }
+  .sh-sub strong {
+    color: var(--fg); font-weight: 500;
+  }
+
+  /* Service index / TOC card */
+  .toc-card {
+    padding: 44px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.35));
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 24px;
+    box-shadow: var(--glass-shadow);
+    opacity: 0; animation: fadeUp 1.4s 0.8s forwards;
+    position: relative; overflow: hidden;
+  }
+  .toc-card::before {
+    content: ''; position: absolute;
+    top: -50%; right: -30%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(200, 154, 161, 0.3), transparent 65%);
+    filter: blur(40px); pointer-events: none;
+  }
+  .toc-card > * { position: relative; z-index: 1; }
+  .toc-label {
+    font-family: 'Inter', sans-serif; font-size: 10px;
+    letter-spacing: 0.3em; color: var(--gold-deep);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .toc-label::before {
+    content: ''; width: 6px; height: 6px;
+    background: var(--gold); border-radius: 50%;
+    box-shadow: 0 0 8px var(--gold);
+    animation: pulse 2s infinite;
+  }
+  .toc-list { list-style: none; }
+  .toc-list li {
+    padding: 18px 0;
+    border-top: 1px solid rgba(185, 150, 107, 0.18);
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 20px;
+  }
+  .toc-list li:last-child { border-bottom: 1px solid rgba(185, 150, 107, 0.18); }
+  .toc-list a {
+    color: var(--fg); text-decoration: none;
+    flex: 1; display: flex; justify-content: space-between; align-items: baseline;
+    gap: 16px;
+    transition: color 0.3s, padding-left 0.4s;
+  }
+  .toc-list a:hover {
+    color: var(--gold-deep);
+    padding-left: 8px;
+  }
+  .toc-list .nm {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 13px;
+    color: var(--gold-deep);
+    letter-spacing: 0.1em;
+  }
+  .toc-list .ttl {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px; line-height: 1.3;
+  }
+  .toc-list .ja {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 12px; color: var(--fg-3);
+    margin-top: 4px;
+  }
+
+  /* Big Statement section */
+  .statement {
+    padding: 60px 56px 60px;
+  }
+  .stmt-inner {
+    max-width: 1080px; margin: 0 auto;
+    text-align: center;
+  }
+  .stmt-title {
+    font-family: 'Cormorant Garamond', 'Shippori Mincho', serif;
+    font-weight: 400;
+    font-size: clamp(36px, 5.5vw, 80px);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    margin-bottom: 40px;
+  }
+  .stmt-title em { font-style: italic; color: var(--gold-deep); }
+  .stmt-body {
+    font-size: 15px; line-height: 2.1;
+    color: var(--fg-2);
+    max-width: 720px; margin: 0 auto;
+  }
+  .stmt-body p { margin-bottom: 16px; }
+
+  /* Service block — alternating layout */
+  .svc-block {
+    padding: 120px 56px;
+    position: relative;
+  }
+  .svc-inner {
+    max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+    align-items: center;
+  }
+  .svc-block.reverse .svc-inner { direction: rtl; }
+  .svc-block.reverse .svc-inner > * { direction: ltr; }
+
+  .svc-meta {
+    font-family: 'Inter', sans-serif; font-size: 11px;
+    letter-spacing: 0.4em; color: var(--gold-deep);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .svc-meta::before {
+    content: ''; width: 32px; height: 1px;
+    background: var(--gold);
+  }
+  .svc-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-weight: 500;
+    font-size: 80px; line-height: 1;
+    background: linear-gradient(135deg, var(--gold-deep), var(--gold), var(--gold-light));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .svc-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: clamp(30px, 4vw, 48px);
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .svc-name-jp {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 16px;
+    color: var(--gold-deep);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    margin-bottom: 32px;
+  }
+  .svc-desc {
+    font-size: 14.5px; line-height: 2.05;
+    color: var(--fg-2);
+    margin-bottom: 32px;
+  }
+  .svc-desc strong {
+    color: var(--fg); font-weight: 500;
+  }
+  .svc-list {
+    list-style: none;
+    margin-bottom: 32px;
+  }
+  .svc-list li {
+    padding: 14px 0;
+    border-top: 1px dashed rgba(185, 150, 107, 0.25);
+    display: flex; gap: 14px; align-items: baseline;
+    font-size: 13px;
+    color: var(--fg-2);
+  }
+  .svc-list li:last-child { border-bottom: 1px dashed rgba(185, 150, 107, 0.25); }
+  .svc-list li::before {
+    content: ''; flex-shrink: 0;
+    width: 5px; height: 5px;
+    background: var(--gold);
+    border-radius: 50%;
+    transform: translateY(8px);
+  }
+  .svc-list li strong {
+    color: var(--fg); font-weight: 500; margin-right: 6px;
+  }
+
+  /* Visuals per service */
+  .visual {
+    aspect-ratio: 4/5;
+    position: relative;
+    border-radius: 28px;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.3));
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: var(--glass-shadow);
+    padding: 36px;
+  }
+  .visual::before {
+    content: ''; position: absolute;
+    top: -40%; right: -30%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(232, 212, 176, 0.5), transparent 70%);
+    filter: blur(30px); pointer-events: none;
+  }
+  .visual::after {
+    content: ''; position: absolute;
+    bottom: -30%; left: -20%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(200, 154, 161, 0.3), transparent 70%);
+    filter: blur(40px); pointer-events: none;
+  }
+  .visual > * { position: relative; z-index: 1; }
+
+  /* Visual: Before/After (service 01) */
+  .v-ba {
+    display: flex; flex-direction: column;
+    gap: 16px; height: 100%;
+  }
+  .v-ba .pane {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 16px;
+    padding: 22px 24px;
+    display: flex; flex-direction: column; gap: 12px;
+    position: relative;
+  }
+  .v-ba .pane.before { opacity: 0.7; }
+  .v-ba .pane.after {
+    border-color: rgba(185, 150, 107, 0.4);
+    box-shadow: 0 12px 30px -12px rgba(185, 150, 107, 0.4);
+  }
+  .v-ba .lbl {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px; letter-spacing: 0.3em;
+    color: var(--fg-3);
+    text-transform: uppercase;
+    display: flex; justify-content: space-between;
+  }
+  .v-ba .pane.after .lbl { color: var(--gold-deep); }
+  .v-ba .line {
+    height: 8px; border-radius: 4px;
+    background: rgba(148, 133, 120, 0.18);
+  }
+  .v-ba .pane.before .line { width: 60%; }
+  .v-ba .pane.before .line:nth-child(3) { width: 45%; }
+  .v-ba .pane.before .line:nth-child(4) { width: 70%; }
+  .v-ba .pane.after .line {
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    width: 95%;
+  }
+  .v-ba .pane.after .line:nth-child(3) { width: 78%; }
+  .v-ba .pane.after .line:nth-child(4) { width: 88%; }
+  .v-ba .stat {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 26px;
+    color: var(--gold-deep);
+    margin-top: auto;
+  }
+  .v-ba .stat .unit {
+    font-size: 12px;
+    font-family: 'Inter', sans-serif;
+    font-style: normal;
+    color: var(--fg-3);
+    letter-spacing: 0.15em;
+    margin-left: 4px;
+  }
+  .v-ba .pane.before .stat { color: var(--fg-3); }
+  .v-ba .arrow-down {
+    align-self: center;
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold);
+    font-size: 24px; line-height: 1;
+  }
+
+  /* Visual: gallery instagram-like (service 02) */
+  .v-gallery {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    height: 100%;
+  }
+  .v-gallery .gi {
+    border-radius: 14px;
+    aspect-ratio: 1/1;
+    background: linear-gradient(135deg, var(--champagne), var(--rose-light));
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.5s, box-shadow 0.5s;
+  }
+  .v-gallery .gi:nth-child(1) { background: linear-gradient(135deg, #e8d4b0, #c89aa1); }
+  .v-gallery .gi:nth-child(2) { background: linear-gradient(135deg, #d4b88a, #9a5d68); aspect-ratio: 1/2; grid-row: span 2; }
+  .v-gallery .gi:nth-child(3) { background: linear-gradient(135deg, #c89aa1, #b9966b); }
+  .v-gallery .gi:nth-child(4) { background: linear-gradient(135deg, #efe7dc, #d4b88a); }
+  .v-gallery .gi:nth-child(5) { background: linear-gradient(135deg, #c89aa1, #e8d4b0); grid-column: span 2; aspect-ratio: 2/1; }
+  .v-gallery .gi:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -16px rgba(140, 110, 72, 0.4);
+  }
+  .v-gallery .gi::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 60%, rgba(28, 22, 20, 0.25));
+  }
+  .v-gallery .gi .tag {
+    position: absolute;
+    bottom: 12px; left: 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: #fff;
+    text-transform: uppercase;
+    z-index: 1;
+  }
+
+  /* Visual: article list (service 03) */
+  .v-blog {
+    display: flex; flex-direction: column;
+    gap: 12px; height: 100%;
+  }
+  .v-blog .post {
+    padding: 16px 18px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 14px;
+    display: flex; align-items: center; gap: 14px;
+    transition: transform 0.4s;
+  }
+  .v-blog .post:hover { transform: translateX(4px); }
+  .v-blog .post .thumb {
+    width: 48px; height: 48px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, var(--champagne), var(--gold-light));
+  }
+  .v-blog .post:nth-child(2) .thumb { background: linear-gradient(135deg, var(--rose-light), var(--rose)); }
+  .v-blog .post:nth-child(3) .thumb { background: linear-gradient(135deg, var(--gold-light), var(--gold-deep)); }
+  .v-blog .post:nth-child(4) .thumb { background: linear-gradient(135deg, var(--bg-deep), var(--champagne)); }
+  .v-blog .post:nth-child(5) .thumb { background: linear-gradient(135deg, var(--rose), var(--gold)); }
+  .v-blog .post .pinfo { flex: 1; min-width: 0; }
+  .v-blog .post .date {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px; letter-spacing: 0.2em;
+    color: var(--gold-deep);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .v-blog .post .ptitle {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 12px;
+    color: var(--fg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .v-blog .post .tag {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px; letter-spacing: 0.15em;
+    padding: 4px 8px;
+    border: 1px solid rgba(185, 150, 107, 0.4);
+    color: var(--gold-deep);
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  /* Visual: seasons (service 04) */
+  .v-seasons {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; height: 100%;
+  }
+  .v-seasons .sea {
+    border-radius: 16px;
+    padding: 18px 18px 16px;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    transition: transform 0.5s;
+  }
+  .v-seasons .sea:hover { transform: translateY(-4px); }
+  .v-seasons .spring {
+    background: linear-gradient(135deg, #fce4e8, #f6d4dc);
+  }
+  .v-seasons .summer {
+    background: linear-gradient(135deg, #d4e8f5, #e3eff8);
+  }
+  .v-seasons .autumn {
+    background: linear-gradient(135deg, #f0d8b8, #d6a878);
+  }
+  .v-seasons .winter {
+    background: linear-gradient(135deg, #e5e0d8, #cfc7b8);
+  }
+  .v-seasons .sea .nm {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 22px;
+    color: var(--fg);
+  }
+  .v-seasons .sea .ja {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 11px;
+    color: var(--fg-2);
+    margin-top: 2px;
+  }
+  .v-seasons .sea .kws {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--fg-2);
+    text-transform: uppercase;
+    line-height: 1.7;
+    margin-top: 12px;
+  }
+
+  /* Timeline */
+  .timeline-section {
+    padding: 140px 56px;
+  }
+  .tl-frame {
+    max-width: 1080px; margin: 0 auto;
+    background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.35));
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 28px;
+    box-shadow: var(--glass-shadow);
+    padding: 80px 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .tl-frame::before {
+    content: ''; position: absolute;
+    top: -30%; right: -10%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(232, 212, 176, 0.4), transparent 65%);
+    filter: blur(40px); pointer-events: none;
+  }
+  .tl-frame > * { position: relative; z-index: 1; }
+  .tl-head {
+    text-align: center; margin-bottom: 64px;
+  }
+  .tl-head .eyebrow { justify-content: center; }
+  .tl-head .eyebrow::before {
+    background: linear-gradient(90deg, transparent, var(--gold));
+  }
+  .tl-head .eyebrow::after {
+    content: ''; width: 32px; height: 1px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+  }
+  .tl-head h2 {
+    font-family: 'Cormorant Garamond', 'Shippori Mincho', serif;
+    font-weight: 400;
+    font-size: clamp(32px, 4.5vw, 60px);
+    line-height: 1.2;
+  }
+  .tl-head h2 em { font-style: italic; color: var(--gold-deep); }
+
+  .timeline {
+    position: relative;
+    padding-left: 32px;
+  }
+  .timeline::before {
+    content: ''; position: absolute;
+    left: 8px; top: 14px; bottom: 14px;
+    width: 1px;
+    background: linear-gradient(180deg, var(--gold), var(--rose), var(--gold));
+  }
+  .tl-item {
+    padding: 24px 0 24px 32px;
+    position: relative;
+  }
+  .tl-item::before {
+    content: ''; position: absolute;
+    left: -29px; top: 32px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 0 4px var(--bg);
+  }
+  .tl-item::after {
+    content: ''; position: absolute;
+    left: -22px; top: 39px;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 6px var(--gold);
+  }
+  .tl-step {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 14px;
+    color: var(--gold-deep);
+    letter-spacing: 0.15em;
+    margin-bottom: 4px;
+  }
+  .tl-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px; line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .tl-name-jp {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 13px; color: var(--fg);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .tl-desc {
+    font-size: 13px; line-height: 1.9;
+    color: var(--fg-2);
+    max-width: 600px;
+  }
+
+  /* CTA */
+  .cta-section {
+    padding: 180px 56px;
+    text-align: center;
+    position: relative;
+  }
+  .cta-frame {
+    max-width: 960px; margin: 0 auto;
+    padding: 100px 56px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.3));
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 32px;
+    box-shadow: 0 40px 100px -30px rgba(140, 110, 72, 0.3);
+    position: relative; overflow: hidden;
+  }
+  .cta-frame::before {
+    content: ''; position: absolute;
+    top: -40%; left: -20%;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(232, 212, 176, 0.5), transparent 60%);
+    filter: blur(40px); pointer-events: none;
+  }
+  .cta-frame::after {
+    content: ''; position: absolute;
+    bottom: -40%; right: -20%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(200, 154, 161, 0.3), transparent 60%);
+    filter: blur(40px); pointer-events: none;
+  }
+  .cta-frame > * { position: relative; z-index: 1; }
+  .cta-frame .eyebrow { justify-content: center; }
+  .cta-frame .eyebrow::before {
+    background: linear-gradient(90deg, transparent, var(--gold));
+  }
+  .cta-frame .eyebrow::after {
+    content: ''; width: 32px; height: 1px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+  }
+  .cta-frame h2 {
+    font-family: 'Cormorant Garamond', 'Shippori Mincho', serif;
+    font-weight: 400;
+    font-size: clamp(32px, 5vw, 64px);
+    line-height: 1.25;
+    margin-bottom: 32px;
+  }
+  .cta-frame h2 em { font-style: italic; color: var(--gold-deep); }
+  .cta-frame p {
+    font-size: 15px; line-height: 2.1;
+    color: var(--fg-2);
+    margin-bottom: 56px;
+    max-width: 560px;
+    margin-left: auto; margin-right: auto;
+  }
+  .cta-frame .btns {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+  }
+
+  /* Footer (inherited) */
+  footer {
+    padding: 80px 56px 60px;
+    background: var(--bg-deep);
+    border-top: 1px solid rgba(185, 150, 107, 0.15);
+  }
+  .foot-inner {
+    max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr;
+    gap: 64px; margin-bottom: 56px;
+  }
+  .foot-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; letter-spacing: 0.1em;
+    color: var(--fg); margin-bottom: 16px;
+  }
+  .foot-brand .colon { color: var(--gold); font-style: italic; }
+  .foot-tag {
+    font-size: 13px; line-height: 1.8;
+    color: var(--fg-2);
+    margin-bottom: 24px; max-width: 360px;
+  }
+  .foot-corp {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px; letter-spacing: 0.2em;
+    color: var(--fg-3); text-transform: uppercase;
+  }
+  .foot-col h4 {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px; letter-spacing: 0.3em;
+    color: var(--gold-deep);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .foot-col ul { list-style: none; }
+  .foot-col li { margin-bottom: 14px; }
+  .foot-col a {
+    color: var(--fg-2); text-decoration: none;
+    font-size: 13px;
+    transition: color 0.3s;
+  }
+  .foot-col a:hover { color: var(--gold-deep); }
+  .foot-bottom {
+    max-width: 1280px; margin: 0 auto;
+    padding-top: 32px;
+    border-top: 1px solid rgba(185, 150, 107, 0.15);
+    display: flex; justify-content: space-between;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px; letter-spacing: 0.2em;
+    color: var(--fg-3); text-transform: uppercase;
+    flex-wrap: wrap; gap: 16px;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .sh-inner { grid-template-columns: 1fr; gap: 56px; }
+    .svc-inner { grid-template-columns: 1fr; gap: 48px; }
+    .svc-block.reverse .svc-inner { direction: ltr; }
+  }
+  @media (max-width: 768px) {
+    header { padding: 16px 24px; }
+    header.scrolled { padding: 12px 24px; }
+    .brand .corp { display: none; }
+    nav { display: none; }
+    .menu-btn { display: flex; }
+    .breadcrumb { padding: 100px 24px 0; font-size: 10px; letter-spacing: 0.15em; }
+    .service-hero { padding: 32px 24px 80px; }
+    .statement { padding: 60px 24px; }
+    .svc-block { padding: 80px 24px; }
+    .timeline-section { padding: 80px 24px; }
+    .tl-frame { padding: 56px 28px; border-radius: 24px; }
+    .cta-section { padding: 100px 24px; }
+    .cta-frame { padding: 60px 28px; border-radius: 24px; }
+    .toc-card { padding: 32px 24px; }
+    .visual { padding: 28px; }
+    .sh-title { font-size: clamp(36px, 11vw, 60px); }
+    .svc-num { font-size: 56px; }
+    .timeline { padding-left: 24px; }
+    .timeline::before { left: 4px; }
+    .tl-item { padding-left: 24px; }
+    .tl-item::before { left: -25px; }
+    .tl-item::after { left: -18px; }
+    footer { padding: 56px 24px 40px; }
+    .foot-inner { grid-template-columns: 1fr; gap: 40px; }
+    .foot-bottom { flex-direction: column; gap: 12px; padding-top: 24px; }
+    .v-gallery .gi:nth-child(2) { aspect-ratio: 1/1; grid-row: span 1; }
+    .v-gallery .gi:nth-child(5) { grid-column: span 2; aspect-ratio: 2/1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="atmosphere"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<header id="header">
+  <a href="salon-repage.html" class="brand">
+    salon RE<span class="colon">:</span>Page
+    <span class="corp">A Brand by ALCS</span>
+  </a>
+  <nav>
+    <ul>
+      <li><a href="salon-repage.html#about">About</a></li>
+      <li><a href="#" class="current">Service</a></li>
+      <li><a href="salon-repage.html#reasons">Why Us</a></li>
+      <li><a href="salon-repage.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<div class="menu-overlay" id="menuOverlay">
+  <ul>
+    <li><a href="salon-repage.html#about" data-menu><span>About</span><span class="num">01</span></a></li>
+    <li><a href="salon-repage.html" data-menu><span>Top</span><span class="num">02</span></a></li>
+    <li><a href="salon-repage.html#reasons" data-menu><span>Why Us</span><span class="num">03</span></a></li>
+    <li><a href="salon-repage.html#contact" data-menu><span>Contact</span><span class="num">04</span></a></li>
+  </ul>
+</div>
+
+<!-- Breadcrumb -->
+<div class="breadcrumb">
+  <a href="salon-repage.html">Home</a>
+  <span class="sep">/</span>
+  <span class="current">Service</span>
+</div>
+
+<!-- Service Hero -->
+<section class="service-hero">
+  <div class="sh-inner">
+    <div>
+      <div class="sh-tag">Hot Pepper Beauty Optimization</div>
+      <h1 class="sh-title">
+        <div class="line"><span>サロンページを、</span></div>
+        <div class="line"><span>“<em>予約される導線</em>”へ。</span></div>
+      </h1>
+      <p class="sh-sub">
+        掲載しているだけでは、競合サロンとの差別化はできません。<br>
+        salon RE : Pageでは、<strong>ユーザー心理・検索導線・予約動線</strong>を分析し、ページ全体を改善します。
+      </p>
+      <a href="#service-01" class="btn btn-primary">
+        <span>サービスを見る</span>
+        <span class="arrow"></span>
+      </a>
+    </div>
+
+    <!-- TOC card -->
+    <div class="toc-card">
+      <div class="toc-label">Service Index — 4 Pillars</div>
+      <ul class="toc-list">
+        <li>
+          <a href="#service-01">
+            <div>
+              <div class="ttl">Page Optimization</div>
+              <div class="ja">店舗情報・サービス・クーポン最適化</div>
+            </div>
+            <div class="nm">i &nbsp;/ 01</div>
+          </a>
+        </li>
+        <li>
+          <a href="#service-02">
+            <div>
+              <div class="ttl">Gallery Strategy</div>
+              <div class="ja">ギャラリーページ最適化</div>
+            </div>
+            <div class="nm">ii / 02</div>
+          </a>
+        </li>
+        <li>
+          <a href="#service-03">
+            <div>
+              <div class="ttl">Daily Blog Operation</div>
+              <div class="ja">毎日ブログ更新代行</div>
+            </div>
+            <div class="nm">iii / 03</div>
+          </a>
+        </li>
+        <li>
+          <a href="#service-04">
+            <div>
+              <div class="ttl">Seasonal Renewal</div>
+              <div class="ja">季節ごとの記事リニューアル</div>
+            </div>
+            <div class="nm">iv / 04</div>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Statement -->
+<section class="statement">
+  <div class="stmt-inner reveal">
+    <h2 class="stmt-title">
+      ただ掲載するだけでは、<br>
+      <em>差別化はできない。</em>
+    </h2>
+    <div class="stmt-body">
+      <p>
+        ホットペッパービューティーは、もはや「載せれば来る」媒体ではありません。
+      </p>
+      <p>
+        必要なのは、ユーザーの検索行動を理解し、競合との違いを設計し、予約までの導線を磨くこと。<br>
+        salon RE : Page は、その一連を運用としてサロンに装着します。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Service 01 -->
+<section class="svc-block" id="service-01">
+  <div class="svc-inner">
+    <div class="reveal">
+      <div class="svc-meta">Service &mdash; 01</div>
+      <span class="svc-num">i</span>
+      <h2 class="svc-name">Page Optimization</h2>
+      <div class="svc-name-jp">店舗情報・サービス情報・クーポン最適化</div>
+      <p class="svc-desc">
+        ユーザーが予約前に確認する<strong>重要情報を最適化</strong>。<br>
+        店舗紹介、施術説明、メニュー構成、価格訴求、クーポンタイトル、予約導線まで改善し、「予約したくなるページ」を設計します。
+      </p>
+      <ul class="svc-list">
+        <li><span><strong>店舗紹介文</strong>を、検索キーワードとブランド世界観の両軸で再設計。</span></li>
+        <li><span><strong>施術メニュー名・順序・価格訴求</strong>を、ユーザー心理にもとづいて再構成。</span></li>
+        <li><span><strong>クーポンタイトル・条件</strong>を、反応率の高い表現にリライト。</span></li>
+        <li><span><strong>予約導線</strong>のボトルネックを発見し、構造から修正。</span></li>
+      </ul>
+    </div>
+
+    <div class="visual reveal">
+      <div class="v-ba">
+        <div class="pane before">
+          <div class="lbl"><span>BEFORE</span><span>低反応</span></div>
+          <div class="line"></div>
+          <div class="line"></div>
+          <div class="line"></div>
+          <div class="stat">CVR &mdash; 1.2<span class="unit">%</span></div>
+        </div>
+        <div class="arrow-down">↓</div>
+        <div class="pane after">
+          <div class="lbl"><span>AFTER</span><span>最適化</span></div>
+          <div class="line"></div>
+          <div class="line"></div>
+          <div class="line"></div>
+          <div class="stat">CVR &mdash; 3.4<span class="unit">%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Service 02 -->
+<section class="svc-block reverse" id="service-02">
+  <div class="svc-inner">
+    <div class="reveal">
+      <div class="svc-meta">Service &mdash; 02</div>
+      <span class="svc-num">ii</span>
+      <h2 class="svc-name">Gallery Strategy</h2>
+      <div class="svc-name-jp">ギャラリーページ最適化</div>
+      <p class="svc-desc">
+        ギャラリーは、"ただ写真を載せる場所"ではありません。<br>
+        <strong>顧客教育と予約導線を設計</strong>することで、予約率は大きく変わります。
+      </p>
+      <ul class="svc-list">
+        <li><span><strong>施術イメージ</strong>の選定と並びを、訴求軸で再構成。</span></li>
+        <li><span><strong>ターゲット別訴求</strong>。20代・30代・40代で見せ方を切り替える設計。</span></li>
+        <li><span><strong>悩み訴求</strong>。検索ニーズに直結するキャプションで離脱を防ぐ。</span></li>
+        <li><span><strong>人気メニュー導線</strong>とクーポン誘導を画像から直結させる。</span></li>
+      </ul>
+    </div>
+
+    <div class="visual reveal">
+      <div class="v-gallery">
+        <div class="gi"><div class="tag">Bob &middot; Trend</div></div>
+        <div class="gi"><div class="tag">Color &middot; Pickup</div></div>
+        <div class="gi"><div class="tag">Eyelash</div></div>
+        <div class="gi"><div class="tag">Nail</div></div>
+        <div class="gi"><div class="tag">Featured Coupon</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Service 03 -->
+<section class="svc-block" id="service-03">
+  <div class="svc-inner">
+    <div class="reveal">
+      <div class="svc-meta">Service &mdash; 03</div>
+      <span class="svc-num">iii</span>
+      <h2 class="svc-name">Daily Blog Operation</h2>
+      <div class="svc-name-jp">毎日ブログ更新代行</div>
+      <p class="svc-desc">
+        ホットペッパービューティーでは、<strong>継続的な情報発信が集客力に直結</strong>します。<br>
+        salon RE : Pageでは、1日1記事以上の更新を代行。AIと運用ノウハウを組み合わせ、"集客につながる記事設計"を実現します。
+      </p>
+      <ul class="svc-list">
+        <li><span><strong>ビフォーアフター</strong> &mdash; 仕上がりで信頼を作る。</span></li>
+        <li><span><strong>施術紹介・人気メニュー</strong> &mdash; 検索意図に直接応える。</span></li>
+        <li><span><strong>美容情報・季節トレンド</strong> &mdash; 専門性とブランドを高める。</span></li>
+        <li><span><strong>店舗紹介・スタッフ紹介</strong> &mdash; 来店前の安心感を作る。</span></li>
+      </ul>
+    </div>
+
+    <div class="visual reveal">
+      <div class="v-blog">
+        <div class="post">
+          <div class="thumb"></div>
+          <div class="pinfo">
+            <div class="date">TODAY &middot; 14:32</div>
+            <div class="ptitle">夏に映える、透明感ベージュカラー</div>
+          </div>
+          <div class="tag">TREND</div>
+        </div>
+        <div class="post">
+          <div class="thumb"></div>
+          <div class="pinfo">
+            <div class="date">TODAY &middot; 11:08</div>
+            <div class="ptitle">頭皮ケアからはじめる髪質改善</div>
+          </div>
+          <div class="tag">CARE</div>
+        </div>
+        <div class="post">
+          <div class="thumb"></div>
+          <div class="pinfo">
+            <div class="date">YESTERDAY</div>
+            <div class="ptitle">ボブスタイル ビフォーアフター事例</div>
+          </div>
+          <div class="tag">B&amp;A</div>
+        </div>
+        <div class="post">
+          <div class="thumb"></div>
+          <div class="pinfo">
+            <div class="date">YESTERDAY</div>
+            <div class="ptitle">スタッフ紹介 / アシスタント中村</div>
+          </div>
+          <div class="tag">STAFF</div>
+        </div>
+        <div class="post">
+          <div class="thumb"></div>
+          <div class="pinfo">
+            <div class="date">2 DAYS AGO</div>
+            <div class="ptitle">人気メニュー TOP3 のご紹介</div>
+          </div>
+          <div class="tag">MENU</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Service 04 -->
+<section class="svc-block reverse" id="service-04">
+  <div class="svc-inner">
+    <div class="reveal">
+      <div class="svc-meta">Service &mdash; 04</div>
+      <span class="svc-num">iv</span>
+      <h2 class="svc-name">Seasonal Renewal</h2>
+      <div class="svc-name-jp">季節ごとの記事リニューアル</div>
+      <p class="svc-desc">
+        美容業界は、<strong>季節によって検索ニーズが変化</strong>します。<br>
+        春・夏・秋・冬ごとに、記事・訴求内容・キーワードを最適化。季節需要を取り込み、年間を通して集客力を維持します。
+      </p>
+      <ul class="svc-list">
+        <li><span><strong>春</strong> &mdash; ピンク・ベージュ、入学・卒業、新生活訴求。</span></li>
+        <li><span><strong>夏</strong> &mdash; 涼感ヘア、海・夏祭り、UVケア、汗対策。</span></li>
+        <li><span><strong>秋</strong> &mdash; 深みカラー、髪質改善、乾燥ケア導入。</span></li>
+        <li><span><strong>冬</strong> &mdash; パーティ・成人式・ブライダル、保湿・頭皮ケア。</span></li>
+      </ul>
+    </div>
+
+    <div class="visual reveal">
+      <div class="v-seasons">
+        <div class="sea spring">
+          <div>
+            <div class="nm">Spring</div>
+            <div class="ja">春</div>
+          </div>
+          <div class="kws">PINK BEIGE &middot; NEW LIFE &middot; CHERRY</div>
+        </div>
+        <div class="sea summer">
+          <div>
+            <div class="nm">Summer</div>
+            <div class="ja">夏</div>
+          </div>
+          <div class="kws">COOL HAIR &middot; UV &middot; OCEAN</div>
+        </div>
+        <div class="sea autumn">
+          <div>
+            <div class="nm">Autumn</div>
+            <div class="ja">秋</div>
+          </div>
+          <div class="kws">DEEP COLOR &middot; CARE &middot; MOIST</div>
+        </div>
+        <div class="sea winter">
+          <div>
+            <div class="nm">Winter</div>
+            <div class="ja">冬</div>
+          </div>
+          <div class="kws">PARTY &middot; BRIDAL &middot; SCALP</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Timeline / 導入後イメージ -->
+<section class="timeline-section">
+  <div class="tl-frame reveal">
+    <div class="tl-head">
+      <div class="eyebrow">After Implementation</div>
+      <h2>導入から、<em>予約改善まで。</em></h2>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-step">step &mdash; 01</div>
+        <div class="tl-name">Onboarding</div>
+        <div class="tl-name-jp">導入 &mdash; サロン情報のキックオフ</div>
+        <p class="tl-desc">ターゲット、強み、価格帯、想定顧客像をヒアリング。サロンの世界観を共有します。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-step">step &mdash; 02</div>
+        <div class="tl-name">Page Analysis</div>
+        <div class="tl-name-jp">ページ分析 &mdash; 現状の見える化</div>
+        <p class="tl-desc">既存ページ・競合・検索キーワードを分析。ボトルネックを定量的に特定します。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-step">step &mdash; 03</div>
+        <div class="tl-name">Strategic Proposal</div>
+        <div class="tl-name-jp">改善提案 &mdash; 設計図の合意</div>
+        <p class="tl-desc">ページ構成、クーポン戦略、ブログテーマ、季節別キーワードを設計し、ご提案。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-step">step &mdash; 04</div>
+        <div class="tl-name">Operation Start</div>
+        <div class="tl-name-jp">運用開始 &mdash; ページ改修と実装</div>
+        <p class="tl-desc">合意済みの方針でページを改修。ギャラリー・クーポン・店舗情報を実装。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-step">step &mdash; 05</div>
+        <div class="tl-name">Daily Update</div>
+        <div class="tl-name-jp">毎日更新 &mdash; 365日の継続発信</div>
+        <p class="tl-desc">AI支援のもと、1日1記事以上を継続投稿。検索アルゴリズムからの評価を維持します。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-step">step &mdash; 06</div>
+        <div class="tl-name">Booking Lift</div>
+        <div class="tl-name-jp">予約改善 &mdash; 数値で見える成果</div>
+        <p class="tl-desc">CVR、新規予約数、指名率を月次でレポート。改善は止めません。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-step">step &mdash; 07</div>
+        <div class="tl-name">Retention Boost</div>
+        <div class="tl-name-jp">リピート強化 &mdash; 来店後まで設計</div>
+        <p class="tl-desc">リピート顧客向けクーポン・施策まで設計。生涯顧客価値を最大化します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container reveal">
+    <div class="cta-frame">
+      <div class="eyebrow">Start your renewal</div>
+      <h2>
+        掲載するだけの運用、<br>
+        <em>終わりにしませんか?</em>
+      </h2>
+      <p>
+        "更新されないページ"から、"予約につながるページ"へ。<br>
+        美容サロンの集客改善を、運用から支援します。
+      </p>
+      <div class="btns">
+        <a href="#" class="btn btn-primary">
+          <span>無料相談</span>
+          <span class="arrow"></span>
+        </a>
+        <a href="salon-repage.html#contact" class="btn btn-ghost">
+          <span>お問い合わせ</span>
+          <span class="arrow"></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-inner">
+    <div>
+      <div class="foot-brand">salon RE<span class="colon">:</span>Page</div>
+      <p class="foot-tag">
+        ホットペッパービューティー運用を、掲載から集客戦略へ。<br>
+        AIと運用ノウハウで、サロンの集客を進化させる。
+      </p>
+      <div class="foot-corp">A BRAND BY ALCS CO., LTD.</div>
+    </div>
+    <div class="foot-col">
+      <h4>Service</h4>
+      <ul>
+        <li><a href="#service-01">Page Optimization</a></li>
+        <li><a href="#service-02">Gallery Strategy</a></li>
+        <li><a href="#service-03">Blog Operation</a></li>
+        <li><a href="#service-04">Seasonal Renewal</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="salon-repage.html">salon RE : Page Top</a></li>
+        <li><a href="index.html">ALCS Corporate</a></li>
+        <li><a href="index.html#philosophy">Philosophy</a></li>
+        <li><a href="index.html#company">Company Info</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <div>© salon RE : Page / ALCS CO., LTD.</div>
+    <div>TEL : 03-6845-3711</div>
+  </div>
+</footer>
+
+<script>
+  const header = document.getElementById('header');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 40) header.classList.add('scrolled');
+    else header.classList.remove('scrolled');
+  });
+
+  const menuBtn = document.getElementById('menuBtn');
+  if (menuBtn) {
+    menuBtn.addEventListener('click', () => {
+      document.body.classList.toggle('menu-open');
+    });
+    document.querySelectorAll('[data-menu]').forEach(a => {
+      a.addEventListener('click', () => document.body.classList.remove('menu-open'));
+    });
+  }
+
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+  reveals.forEach(el => io.observe(el));
+</script>
+</body>
+</html>
